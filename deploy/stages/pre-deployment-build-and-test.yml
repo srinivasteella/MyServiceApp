@@ -1,0 +1,59 @@
+stages:
+  - stage: BuildAndTest
+    displayName: "Build and Test"
+    jobs:
+      - job: "BuildSolution"
+        displayName: Build Solution
+        pool:
+          vmImage: "ubuntu-latest"
+        workspace:
+          clean: all
+        variables:
+          NugetConfigPath: "nuget.config"
+          BuildConfiguration: "Release"
+          PublishArguments: "--configuration Release --output $(Build.ArtifactStagingDirectory) --runtime linux-x64"
+          DotnetSdkVersion: "8.x"
+        steps:
+          - checkout: self
+
+          - task: UseDotNet@2
+            displayName: 'Use .NET SDK $(DotnetSdkVersion)'
+            inputs:
+              version: '$(DotnetSdkVersion)'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Restore packages'
+            inputs:
+              command: 'restore'
+              projects: '**/src/MyService.Functions/*.csproj'
+              feedsToUse: 'config'
+              nugetConfigPath: '$(NugetConfigPath)'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Build Functions'
+            inputs:
+              command: 'build'
+              projects: '**/src/MyService.Functions/*.csproj'
+              arguments: '--configuration $(BuildConfiguration) --no-restore'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Run unit tests'
+            inputs:
+              command: 'test'
+              projects: '**/src/MyService.Functions.Test/*.csproj'
+              arguments: '--configuration $(BuildConfiguration) --no-build --collect:"XPlat Code Coverage"'
+
+          - task: DotNetCoreCLI@2
+            displayName: 'Publish Functions'
+            inputs:
+              command: 'publish'
+              projects: '**/src/MyService.Functions/*.csproj'
+              arguments: '$(PublishArguments)'
+              publishWebProjects: false
+              zipAfterPublish: true
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Functions Artifact'
+            inputs:
+              pathToPublish: '$(Build.ArtifactStagingDirectory)'
+              artifactName: 'drop'

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MyService.Api</name>
+    </assembly>
+    <members>
+        <member name="M:MyService.Api.Controllers.ProductsController.GetProducts">
+            <summary>
+            Get all products
+            </summary>
+            <returns>List of products</returns>
+        </member>
+        <member name="M:MyService.Api.Controllers.ProductsController.GetProduct(System.Int32)">
+            <summary>
+            Get product by ID
+            </summary>
+            <param name="id">Product ID</param>
+            <returns>Product details</returns>
+        </member>
+        <member name="M:MyService.Api.Controllers.ProductsController.CreateProduct(MyService.Api.Models.CreateProductRequest)">
+            <summary>
+            Create a new product
+            </summary>
+            <param name="request">Product creation request</param>
+            <returns>Created product</returns>
+        </member>
+        <member name="M:MyService.Api.Controllers.ProductsController.UpdateProduct(System.Int32,MyService.Api.Models.UpdateProductRequest)">
+            <summary>
+            Update an existing product
+            </summary>
+            <param name="id">Product ID</param>
+            <param name="request">Product update request</param>
+            <returns>Updated product</returns>
+        </member>
+        <member name="M:MyService.Api.Controllers.ProductsController.DeleteProduct(System.Int32)">
+            <summary>
+            Delete a product
+            </summary>
+            <param name="id">Product ID</param>
+            <returns>No content</returns>
+        </member>
+    </members>
+</doc>

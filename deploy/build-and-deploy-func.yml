@@ -1,0 +1,52 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+      - develop
+
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+schedules:
+  - cron: "0 15 * * *" # Daily at 15:00 UTC
+    displayName: Nightly build - Develop
+    always: true
+    branches:
+      include:
+        - develop
+
+  - cron: "0 16 * * *" # Daily at 16:00 UTC
+    displayName: Nightly build - Main
+    always: true
+    branches:
+      include:
+        - main
+
+variables:
+  - name: ServiceConnectionNonProd
+    value: "MyService-NonProduction"
+  - name: ServiceConnectionProd
+    value: "MyService-Production"
+
+stages:
+  - template: 'stages/pre-deployment-build-and-test.yml'
+
+  - template: 'stages/deployment-dev.yml'
+    parameters:
+      ServiceConnectionName: $(ServiceConnectionNonProd)
+
+  - template: 'stages/deployment-test.yml'
+    parameters:
+      ServiceConnectionName: $(ServiceConnectionNonProd)
+
+  - template: 'stages/deployment-uat.yml'
+    parameters:
+      ServiceConnectionName: $(ServiceConnectionNonProd)
+
+  - template: 'stages/deployment-staging.yml'
+    parameters:
+      ServiceConnectionName: $(ServiceConnectionNonProd)
+
+  - template: 'stages/deployment-prod.yml'
+    parameters:
+      ServiceConnectionName: $(ServiceConnectionProd)

@@ -1,0 +1,29 @@
+parameters:
+  - name: ServiceConnectionName
+    type: string
+
+stages:
+  - stage: DEV
+    displayName: "DEV Deployment"
+    dependsOn: BuildAndTest
+    jobs:
+      - deployment: deploy_dev_myservice_functions_eastus
+        displayName: "MyService Functions DEV"
+        environment: "myservice-functions-dev-eastus"
+        pool:
+          vmImage: "ubuntu-latest"
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureFunctionApp@2
+                  displayName: "Deploy to Azure Functions"
+                  inputs:
+                    azureSubscription: "${{parameters.ServiceConnectionName}}"
+                    appType: "functionApp"
+                    appName: "myservice-func-dev-eastus"
+                    package: "$(Pipeline.Workspace)/drop/*.zip"
+                    deploymentMethod: "auto"
+                    appSettings: |
+                      -FUNCTIONS_WORKER_RUNTIME dotnet-isolated
+                      -FUNCTIONS_EXTENSION_VERSION ~4

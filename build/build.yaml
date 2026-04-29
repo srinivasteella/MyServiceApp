@@ -1,0 +1,95 @@
+# Build pipeline for MyService Solution
+
+name: $(BuildID)
+
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+      - develop
+      - feature/*
+
+pr:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  BuildConfiguration: 'Release'
+  DotnetVersion: '8.x'
+
+stages:
+  - stage: BuildAndTest
+    displayName: 'Build and Test'
+    jobs:
+      - job: BuildAPI
+        displayName: 'Build API'
+        steps:
+          - task: UseDotNet@2
+            displayName: 'Use .NET $(DotnetVersion)'
+            inputs:
+              version: '$(DotnetVersion)'
+
+          - powershell: build/BuildApi.ps1 -Test -Publish -BuildNumber $(Build.BuildId)
+            displayName: 'Build and Test API'
+
+          - task: PublishTestResults@2
+            displayName: 'Publish API Test Results'
+            inputs:
+              testResultsFormat: 'VSTest'
+              testResultsFiles: '**/TestResults/*.trx'
+              mergeTestResults: true
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish API Artifact'
+            inputs:
+              pathToPublish: 'output/app.zip'
+              artifactName: 'api'
+              publishLocation: 'Container'
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish E2E Tests'
+            inputs:
+              pathToPublish: 'output/test'
+              artifactName: 'e2e-tests'
+              publishLocation: 'Container'
+
+      - job: BuildFunctions
+        displayName: 'Build Functions'
+        steps:
+          - task: UseDotNet@2
+            displayName: 'Use .NET $(DotnetVersion)'
+            inputs:
+              version: '$(DotnetVersion)'
+
+          - powershell: build/BuildFunctions.ps1 -Test -Publish -BuildNumber $(Build.BuildId)
+            displayName: 'Build and Test Functions'
+
+          - task: PublishTestResults@2
+            displayName: 'Publish Functions Test Results'
+            inputs:
+              testResultsFormat: 'XUnit'
+              testResultsFiles: '**/TestResults/*.xml'
+              mergeTestResults: true
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Functions Artifact'
+            inputs:
+              pathToPublish: 'functions/output/MyService.Functions.zip'
+              artifactName: 'functions'
+              publishLocation: 'Container'
+
+      - job: PublishDeploymentScripts
+        displayName: 'Publish Deployment Scripts'
+        steps:
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Deployment Scripts'
+            inputs:
+              pathToPublish: 'deploy'
+              artifactName: 'deploy'
+              publishLocation: 'Container'
