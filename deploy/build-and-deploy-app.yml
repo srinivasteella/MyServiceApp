@@ -13,6 +13,14 @@ pr:
 name: $(Date:yyyyMMdd).$(Rev:r)
 
 parameters:
+  - name: serviceConnection
+    displayName: 'Azure Service Connection'
+    type: string
+    default: 'Azure-Service-Connection'
+  - name: subscriptionId
+    displayName: 'Azure Subscription ID (Optional)'
+    type: string
+    default: ''
   - name: Stages
     type: object
     default:
@@ -125,7 +133,7 @@ stages:
                   - task: AzureWebApp@1
                     displayName: 'Deploy to Azure Web App'
                     inputs:
-                      azureSubscription: 'MyService-${{ stage.EnvironmentName }}'
+                      azureSubscription: '${{ parameters.serviceConnection }}'
                       appName: '$(AppServiceNamePrefix)-${{ stage.EnvironmentName }}-${{ stage.RegionCode1 }}'
                       package: '$(Pipeline.Workspace)/drop/*.zip'
                       deploymentMethod: 'auto'
@@ -143,7 +151,7 @@ stages:
                     - task: AzureWebApp@1
                       displayName: 'Deploy to Azure Web App'
                       inputs:
-                        azureSubscription: 'MyService-${{ stage.EnvironmentName }}'
+                        azureSubscription: '${{ parameters.serviceConnection }}'
                         appName: '$(AppServiceNamePrefix)-${{ stage.EnvironmentName }}-${{ stage.RegionCode2 }}'
                         package: '$(Pipeline.Workspace)/drop/*.zip'
                         deploymentMethod: 'auto'
